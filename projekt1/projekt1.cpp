@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include<cmath>
+#include<cstdlib>
 using namespace std;
 double infectionRate = 0.20;
 double recoveryRate = 0.10;
@@ -9,42 +10,55 @@ int susceptible = 80;
 int infected = 10;
 int recovered = 10;
 int day = 0;
+int historyCount = 0;//liczy ile dni juz zapisalismy w historii zeby liczba dni wyswietlanych nie przekroczyla 100, symulacja moze dalej trwac ale sie nie zapisze
+const int GROUPS = 3;
+const int MAX_HISTORY_RECORDS = 100;
 void showPopulation();
 void SimulateNextDay();
 void ChangeModelParameters();
 bool checkPopulation();
 void ShowSimulationHistory();
-int maxdays = 5;
+int maxdays = 100;
 int* limit = new int[maxdays];//limit dni epidemii-101 dni od 0 do dnia 100, ale zapisalam w postaci zmiennej zeby latwiej bylo to potem sprawdzic
 int status[101][3] = {};//wiersze to kolejne dni, a kolumny to: 0-podatni,1-zainfekowani,2-wykurowani
-int* dailynewinfections=new int[maxdays-1];
-int* dailynewrecoveries=new int[maxdays-1];
+int populationHistory[MAX_HISTORY_RECORDS + 1][GROUPS] = {};//przechowuje stany z dnia i dla kazdej  grup ludzi j
+int dailynewinfections[MAX_HISTORY_RECORDS] = {};
+int dailynewrecoveries[MAX_HISTORY_RECORDS] = {};//przechowuja zmiany z kazdego dnia
+int populationBeforeHistory[MAX_HISTORY_RECORDS][GROUPS] = {};//przechowuje stan populacji bezpośrednio przed przejściem zapisanym w
+//rekordzie i
+int historyDay[MAX_HISTORY_RECORDS] = {};//przechowuje rzeczywisty numer dnia symulacji i co ja mam teraz z nim zrobic tej
+double infectionRateHistory[MAX_HISTORY_RECORDS] = {};
+double recoveryRateHistory[MAX_HISTORY_RECORDS] = {};//prechowuja wspolczynniki uzyte w danym dniu
 int main()
 {
-	status[0][0] = 80;
+	populationHistory[0][0] = 80;
+	populationHistory[0][1] = 10;
+	populationHistory[0][2] = 10;
+	status[0][0] = 80;//status poczatkowy jesli chodzi o liczbe ludzi chorych wykurowanych itp
 	status[0][1] = 10;
 	status[0][2] = 10;
 	while (7) {
-		showPopulation();
+		showPopulation();//pokazuje update 
 		int choice;
-		cout << "== Epidemic Simulator ==\n1. Simulate next day\n2. Change model parameters\n3. Exit\n4. Show simulation history\nYour choice: ";
+		cout << "== Epidemic Simulator ==\n1. Simulate next day\n2. Change model parameters\n3. Show simulation history\n4. Delete a history record\n5.Modify a history record\n6. Randomly simulate dates\n-1. Exit\nYour choice: ";//menu
 		cin >> choice;
 		switch (choice) {
 		case 1:
-			if (day + 1 <= maxdays) {
-				SimulateNextDay();
-				break;
-			}
-			else {
-				break;
-			}
-		case 2:
-			ChangeModelParameters();
+			SimulateNextDay();
 			break;
+		case 2:
+			ChangeModelParameters();//zmiana szybkosci epidemii
+			break;
+		case -1:
+			break;//wyjscie z symulatora
 		case 3:
+			ShowSimulationHistory();//pokazuje historie symulacji
 			break;
 		case 4:
-			ShowSimulationHistory();
+			break;
+		case 5:
+			break;
+		case 6:
 			break;
 		default:
 			cout << "Your number is not correct. Try again:/\n";
@@ -55,13 +69,11 @@ int main()
 			cout << "\nYour population has no right to exist anymore, sorry:( \n";
 			break;
 		}
-		if (choice == 3) {
+		if (choice == -1) {
 			break;
 		}
-		if (day + 1 > maxdays) {
-			cout << "Your epidemic is too long!";
-			break;
-		}
+	
+		//system("cls");//czysci ekran po kazdej iteracji nie wiem czy potrzebne
 	}
 
 	
@@ -75,6 +87,11 @@ void showPopulation() {
 }
 void SimulateNextDay(){
 	day++;	
+	if (historyCount < MAX_HISTORY_RECORDS) {
+		populationBeforeHistory[historyCount][0] = susceptible;
+		populationBeforeHistory[historyCount][1] = infected;
+		populationBeforeHistory[historyCount][2] = recovered;
+	}
 		limit[day] = day;
 		int yesterdayinfected = infected;
 		int newinfections = floor(yesterdayinfected * infectionRate);
@@ -84,12 +101,22 @@ void SimulateNextDay(){
 
 		infected = newinfections + yesterdayinfected;
 		infected = infected - newrecoveries;
-		dailynewinfections[day - 1] = newinfections;
-		dailynewrecoveries[day - 1] = newrecoveries;
 	status[day][0] = susceptible;
 	status[day][1] = infected;
 	status[day][2] = recovered;
-	
+	if (historyCount < MAX_HISTORY_RECORDS) {
+		historyCount++;
+		populationHistory[historyCount][0] = susceptible;
+		populationHistory[historyCount][1] = infected;
+		populationHistory[historyCount][2] = recovered;
+		dailynewinfections[historyCount-1] = newinfections;
+		dailynewrecoveries[historyCount - 1] = newrecoveries;
+		infectionRateHistory[historyCount] = infectionRate;
+		recoveryRateHistory[historyCount] = recoveryRate;
+	}
+	else {
+		cout << "WARNING! The day was simulated, but it was not added to the history.\nThe history is full. Delete a record to make a room."<<endl;
+	}
 
 	}
 void ChangeModelParameters() {
@@ -128,13 +155,40 @@ bool checkPopulation() {
 
 }
 void ShowSimulationHistory() {
+	int filter;
+	cout << " == History Filter == \n1. Days with new infections\n2. Days with recoveries\n3. Days without any changes\n4. Show full history\nYour choice: ";
+	cin>> filter;
+	switch (filter) {
+	case 1:
+		for (int i = 0;i <= historyCount;i++) {
+			if (populationHistory[i][1] > 0) {
+				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
+				if (i != 0) {
+					cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] <<"              "<<infectionRateHistory[i]<<"            "<<recoveryRateHistory[i]<< endl;
+				}
+				else {
+					cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             -                  -                          " <<infectionRateHistory[i]<<"                    "<<recoveryRateHistory[i]<< endl;
+				}
+			}
+		}
+		break;
+	case 2:
+		break;
+	case 3:
+		break;
+	case 4:
+		break;
+	default:
+		cout << "Incorrect number"<<endl;
+		
+	}
 	cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries: " << endl;
-	for (int i = 0;i <= day;i++) {
-		if (i!=0) {
-			cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             " << dailynewinfections[i-1] << "                  " << dailynewrecoveries[i-1] << endl;
+	for (int i = 0;i <= historyCount;i++) {
+		if (i != 0) {
+			cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << endl;
 		}
 		else {
-			cout<< i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             -                  - " << endl;
+			cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             -                  - " << endl;
 		}
 	}
 }
