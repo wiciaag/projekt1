@@ -160,35 +160,59 @@ void ShowSimulationHistory() {
 	cin>> filter;
 	switch (filter) {
 	case 1:
-		for (int i = 0;i <= historyCount;i++) {
-			if (populationHistory[i][1] > 0) {
+		int n=0;//licznik wyswieltanych dni
+		for (int i = 1;i <= historyCount;i++) {
+			
+			if (dailynewinfections[i-1] > 0) {
 				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
-				if (i != 0) {
-					cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] <<"              "<<infectionRateHistory[i]<<"            "<<recoveryRateHistory[i]<< endl;
-				}
-				else {
-					cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             -                  -                          " <<infectionRateHistory[i]<<"                    "<<recoveryRateHistory[i]<< endl;
-				}
+				cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] <<"                "<<infectionRateHistory[i]<<"                "<<recoveryRateHistory[i]<< endl;
+				n++;
 			}
+		}
+		if (n == 0) {
+			cout << "No data for the selected filter." << endl;
 		}
 		break;
 	case 2:
+		int m = 0;
+		for (int i = 1;i <= historyCount;i++) {
+			if (dailynewrecoveries[i - 1] > 0) {
+				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
+				cout << i << "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << "                " << infectionRateHistory[i] << "                " << recoveryRateHistory[i] << endl;
+				m++;
+			}
+		}
+		if (m == 0) {
+			cout << "No data for the selected filter." << endl;
+		}
 		break;
 	case 3:
+		int o = 0;
+		for (int i = 1;i <= historyCount;i++) {
+			if (dailynewinfections[i - 1] == 0 && dailynewrecoveries[i-1]==0) {
+				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
+				cout << i << "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << "                " << infectionRateHistory[i] << "                " << recoveryRateHistory[i] << endl;
+				o++;
+			}
+		}
+		if (o == 0) {
+			cout << "No data for the selected filter." << endl;
+		}
 		break;
 	case 4:
+		for (int i = 0;i <= historyCount;i++) {
+				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
+				if (i != 0) {
+					cout << i << "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << "                " << infectionRateHistory[i] << "                " << recoveryRateHistory[i] << endl;
+				}
+				else {
+					cout << i << "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i] [2] << "             -                  -                 " << infectionRateHistory[i] << "                   " << recoveryRateHistory[i] << endl;
+				}
+		}
 		break;
 	default:
 		cout << "Incorrect number"<<endl;
 		
 	}
-	cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries: " << endl;
-	for (int i = 0;i <= historyCount;i++) {
-		if (i != 0) {
-			cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << endl;
-		}
-		else {
-			cout << i << "        " << status[i][0] << "               " << status[i][1] << "           " << status[i][2] << "             -                  - " << endl;
-		}
-	}
+	
 }
