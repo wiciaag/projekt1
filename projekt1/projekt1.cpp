@@ -18,6 +18,7 @@ void SimulateNextDay();
 void ChangeModelParameters();
 bool checkPopulation();
 void ShowSimulationHistory();
+void DeleteHistory();
 int maxdays = 100;
 int* limit = new int[maxdays];//limit dni epidemii-101 dni od 0 do dnia 100, ale zapisalam w postaci zmiennej zeby latwiej bylo to potem sprawdzic
 int status[101][3] = {};//wiersze to kolejne dni, a kolumny to: 0-podatni,1-zainfekowani,2-wykurowani
@@ -55,6 +56,7 @@ int main()
 			ShowSimulationHistory();//pokazuje historie symulacji
 			break;
 		case 4:
+			DeleteHistory();//pozwala usunac dowolny dzien z historii
 			break;
 		case 5:
 			break;
@@ -106,6 +108,7 @@ void SimulateNextDay(){
 	status[day][2] = recovered;
 	if (historyCount < MAX_HISTORY_RECORDS) {
 		historyCount++;
+		historyDay[historyCount] = historyCount;//probuje zrobic tak zeby dla kazdego rekordu z history count przypisac tez prawdziwy dzien
 		populationHistory[historyCount][0] = susceptible;
 		populationHistory[historyCount][1] = infected;
 		populationHistory[historyCount][2] = recovered;
@@ -156,11 +159,11 @@ bool checkPopulation() {
 }
 void ShowSimulationHistory() {
 	int filter;
+	int m = 0, n = 0, o = 0;//zmienne ktore sluza mi do sprawdzenia czy mam jakakolwiek historie do wyswietlenia
 	cout << " == History Filter == \n1. Days with new infections\n2. Days with recoveries\n3. Days without any changes\n4. Show full history\nYour choice: ";
 	cin>> filter;
 	switch (filter) {
 	case 1:
-		int n=0;//licznik wyswieltanych dni
 		for (int i = 1;i <= historyCount;i++) {
 			
 			if (dailynewinfections[i-1] > 0) {
@@ -174,7 +177,6 @@ void ShowSimulationHistory() {
 		}
 		break;
 	case 2:
-		int m = 0;
 		for (int i = 1;i <= historyCount;i++) {
 			if (dailynewrecoveries[i - 1] > 0) {
 				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
@@ -187,7 +189,6 @@ void ShowSimulationHistory() {
 		}
 		break;
 	case 3:
-		int o = 0;
 		for (int i = 1;i <= historyCount;i++) {
 			if (dailynewinfections[i - 1] == 0 && dailynewrecoveries[i-1]==0) {
 				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
@@ -203,7 +204,7 @@ void ShowSimulationHistory() {
 		for (int i = 0;i <= historyCount;i++) {
 				cout << "Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
 				if (i != 0) {
-					cout << i << "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << "                " << infectionRateHistory[i] << "                " << recoveryRateHistory[i] << endl;
+					cout << i << "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << "                " << infectionRateHistory[i] << "               " << recoveryRateHistory[i] << endl;
 				}
 				else {
 					cout << i << "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i] [2] << "             -                  -                 " << infectionRateHistory[i] << "                   " << recoveryRateHistory[i] << endl;
@@ -215,4 +216,36 @@ void ShowSimulationHistory() {
 		
 	}
 	
+}
+void DeleteHistory() {
+	cout << "0" << "      " << 0 << "        " << populationHistory[0][0] << "               " << populationHistory[0][1] << "           " << populationHistory[0][2] << "             -                  -                 " << infectionRateHistory[0] << "                   " << recoveryRateHistory[0] << endl;
+	for (int i = 1;i <= historyCount;i++) {
+		cout << "No.  Day:     Susceptible:     Infected:    Recovered:    New infections:    New recoveries:    Infections rate:   Recovery rate: " << endl;
+		cout <<i<<"      "<<historyDay[i]<< "        " << populationHistory[i][0] << "               " << populationHistory[i][1] << "           " << populationHistory[i][2] << "             " << dailynewinfections[i - 1] << "                  " << dailynewrecoveries[i - 1] << "                " << infectionRateHistory[i] << "                " << recoveryRateHistory[i] << endl;
+		n++;
+	}
+	int record;
+	cout << "Choose a number of the record you want to delete (other than 0): ", cin >> record;
+	while (7) {
+		if (record < 0 || record > historyCount) {
+			cout << "Number is out of range, try again: ", cin >> record;
+			continue;
+		}
+		else if (record == 0) {
+			cout << "No record to delete. " << endl;
+			break;
+		}
+		else {
+			break;
+		}
+	}
+	for (int i = record;i < historyCount;i++) {
+		populationHistory[i][0] = populationHistory[i+1][0];
+		populationHistory[i][1] = populationHistory[i+1][1];
+		populationHistory[i][2] = populationHistory[i+1][2];
+		dailynewinfections[i-1] = dailynewinfections[i];
+		dailynewrecoveries[i- 1] = dailynewrecoveries[i];
+		infectionRateHistory[i] = infectionRateHistory[i+1];
+		recoveryRateHistory[i] = recoveryRateHistory[i+1];
+	}
 }
